@@ -1,0 +1,30 @@
+[project]
+name = "so100sysid"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "akshit9162", email = "akshitgupta9162@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=2.5.0",
+    "matplotlib>=3.11.2",
+    "mujoco>=4.1.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+so100sysid = "so100sysid:main"
+
+[build-system]
+requires = ["uv_build>=0.11.16,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
