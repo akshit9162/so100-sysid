@@ -39,6 +39,8 @@ def load_model() -> mujoco.MjModel:
     model = mujoco.MjModel.from_xml_path(str(MJCF))
     # 2 ms (the MJCF default) does not divide a 30 Hz control period; 1/480 s does.
     model.opt.timestep = 1.0 / (CONTROL_HZ * SUBSTEPS)
+    # We identify free-space arm dynamics; floor/self contact would saturate the servos.
+    model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT
     return model
 
 

@@ -42,3 +42,9 @@ def test_joint_ranges_shape_and_order():
     r = joint_ranges(load_model())
     assert r.shape == (5, 2) and np.all(r[:, 0] < r[:, 1])
     assert np.allclose(r[0], [-1.92, 1.92])  # Rotation
+
+
+def test_contacts_disabled_for_free_space_identification():
+    import mujoco
+
+    assert load_model().opt.disableflags & mujoco.mjtDisableBit.mjDSBL_CONTACT

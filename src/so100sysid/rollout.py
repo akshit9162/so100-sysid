@@ -5,6 +5,8 @@ import numpy as np
 
 from so100sysid.model import ARM_JOINTS, ParamSet, apply_params
 
+_PARAM_ARRAYS = ("dof_damping", "dof_armature", "dof_frictionloss", "actuator_gainprm", "actuator_biasprm")
+
 
 def simulate(
     model: mujoco.MjModel,
@@ -22,7 +24,16 @@ def simulate(
     if delay_steps:
         ctrl = np.vstack([np.repeat(ctrl[:1], delay_steps, 0), ctrl[:-delay_steps]])
 
+    saved = {name: getattr(model, name).copy() for name in _PARAM_ARRAYS}
     apply_params(model, params)
+    try:
+        return _rollout(model, q0, ctrl, substeps)
+    finally:
+        for name, arr in saved.items():
+            getattr(model, name)[:] = arr
+
+
+def _rollout(model: mujoco.MjModel, q0: np.ndarray, ctrl: np.ndarray, substeps: int) -> np.ndarray:
     data = mujoco.MjData(model)
     qadr = np.array([model.jnt_qposadr[model.joint(j).id] for j in ARM_JOINTS])
     acts = np.array([model.actuator(j).id for j in ARM_JOINTS])
