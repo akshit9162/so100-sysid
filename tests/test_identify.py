@@ -24,7 +24,7 @@ def test_identify_recovers_known_params():
     model = load_model()
     truth = _truth(model)
     plant = SyntheticPlant(model, truth, noise_std=0.0, delay_steps=0)
-    res = identify(model, _record(model, plant, 3), nominal_params(model), RATE)
+    res = identify(model, _record(model, plant, 2), nominal_params(model), RATE)
     damping_err = np.abs(res.params.damping / truth.damping - 1)
     assert np.all(damping_err[:4] < 0.15)
     # Wrist_Roll: joint damping (~0.18) is small next to the servo's velocity gain (~4.5),

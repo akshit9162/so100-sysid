@@ -1,0 +1,298 @@
+{
+  "config": {
+    "repo_id": "lerobot/svla_so100_pickplace",
+    "train_episodes": "0-7",
+    "test_episodes": "8-11",
+    "max_delay": 5,
+    "seed": 0,
+    "out": "results/real.json",
+    "fps": 30.0,
+    "joints": [
+      "Rotation",
+      "Pitch",
+      "Elbow",
+      "Wrist_Pitch",
+      "Wrist_Roll"
+    ]
+  },
+  "episodes": {
+    "requested": {
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "test": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "used": {
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "test": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "dropped": {}
+  },
+  "validation_issues": {
+    "0": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:0",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 93.3 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "1": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:1",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 101.8 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "2": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:2",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 94.0 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "3": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:3",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 98.9 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "4": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:4",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 93.2 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "5": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:5",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 96.2 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "6": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:6",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 95.6 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "7": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:7",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 94.0 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "8": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:8",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 92.7 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "9": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:9",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 96.9 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "10": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:10",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 108.8 > 2\u03c0: values look like degrees"
+      }
+    ],
+    "11": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:11",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 106.7 > 2\u03c0: values look like degrees"
+      }
+    ]
+  },
+  "delay_screen_cost": {
+    "0": 0.033746071633490665,
+    "1": 0.04798132651619379,
+    "2": 0.07312725037120552,
+    "3": 0.14429312138307715,
+    "4": 0.25566972948026523,
+    "5": 0.5465979357511238
+  },
+  "delay_steps": 0,
+  "sign_screen_cost": {
+    "+1,+1,+1,+1,+1": 0.033746071633490665,
+    "+1,+1,+1,-1,+1": 0.039465268316375715,
+    "+1,+1,-1,+1,+1": 0.08994578682847824,
+    "+1,+1,-1,-1,+1": 0.09063152918263775,
+    "+1,-1,+1,+1,+1": 0.08590554668564056,
+    "+1,-1,+1,-1,+1": 0.09482443550598699,
+    "+1,-1,-1,+1,+1": 0.19776669005728295,
+    "+1,-1,-1,-1,+1": 0.286365075202314
+  },
+  "sign": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "offset_init_rad": [
+    -0.5269224006387178,
+    -0.790669798178323,
+    0.6109319220870131,
+    -0.9771457618831534,
+    -1.5071361240976424
+  ],
+  "offset_fit_rad": [
+    -0.5268005257470639,
+    -0.6645283240101304,
+    0.5892285816501577,
+    -0.9711252684384254,
+    -1.5019948192173502
+  ],
+  "params": {
+    "nominal": {
+      "damping": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "armature": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "frictionloss": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "kp": [
+        50.0,
+        50.0,
+        50.0,
+        50.0,
+        50.0
+      ]
+    },
+    "identified": {
+      "damping": [
+        0.09385358658174368,
+        0.05586454665272901,
+        0.025994303511538603,
+        0.06881390048066836,
+        0.09603114079854909
+      ],
+      "armature": [
+        0.11255902224303413,
+        0.14139515956326515,
+        0.021608418779820168,
+        0.10713691999826082,
+        0.12193536114640115
+      ],
+      "frictionloss": [
+        0.22009356494413385,
+        0.13873264897217186,
+        0.179446236122139,
+        0.46626985277800953,
+        0.300455027295923
+      ],
+      "kp": [
+        58.8291126265265,
+        50.27096694977562,
+        36.79535395702938,
+        55.99463263909384,
+        53.432080761959284
+      ]
+    }
+  },
+  "identify": {
+    "cost_initial": 0.04890690878529366,
+    "cost_final": 0.031221453902256682,
+    "nfev": 200
+  },
+  "gap_before": {
+    "rmse_rad": [
+      0.006189444448251051,
+      0.00769809031094018,
+      0.016331756899593115,
+      0.004724133300306506,
+      0.004157758906267834
+    ],
+    "max_err_rad": [
+      0.022627619875071947,
+      0.03369035985341806,
+      0.03928798594930605,
+      0.012287165434987146,
+      0.018638959949880934
+    ],
+    "lag_ms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean_rmse_rad": 0.007820236773071736
+  },
+  "gap_after": {
+    "rmse_rad": [
+      0.0036418439998973573,
+      0.007346743939314942,
+      0.01292396664784302,
+      0.0033942788323293453,
+      0.0030944195761549048
+    ],
+    "max_err_rad": [
+      0.01894059717294909,
+      0.03352242200519495,
+      0.0328886052967452,
+      0.009776706417284842,
+      0.014883091903931916
+    ],
+    "lag_ms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean_rmse_rad": 0.006080250599107914
+  }
+}

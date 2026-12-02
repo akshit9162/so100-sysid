@@ -1,0 +1,151 @@
+# SO-100 system identification in MuJoCo
+
+How far is a stock MuJoCo model of the SO-100 arm from the real robot, and how much of that gap can
+per-joint system identification close?
+
+This repo fits per-joint dynamics (joint damping, armature, Coulomb friction, servo gain) plus control
+latency and calibration offsets for the 5 arm joints of the
+[MuJoCo Menagerie SO-ARM100](https://github.com/google-deepmind/mujoco_menagerie/tree/main/trs_so_arm100).
+It does that in two stages:
+
+1. **Stage 1, synthetic plant.** The "real" arm is the same model with hidden parameters, 1 frame of latency and
+   2 mrad sensor noise. The true answer is known, so this checks the method.
+2. **Stage 2, real logs.** Teleoperation recordings of a physical SO-100 from the public LeRobot dataset
+   [`lerobot/svla_so100_pickplace`](https://huggingface.co/datasets/lerobot/svla_so100_pickplace)
+   (the data SmolVLA was fine-tuned on). No hardware of our own is involved.
+
+Every gap number is measured on **held-out** trajectories or episodes that the fit never saw.
+
+## Method
+
+```
+commanded joint positions (30 Hz)
+        │
+        ▼
+ MuJoCo SO-100, position servos (kp, kv), joint damping / armature / friction,
+ optional k-frame command delay, contacts off (free-space arm dynamics)
+        │  simulate 16 physics substeps per control period
+        ▼
+ simulated joint positions ──► residual vs measured (per joint, / joint range)
+        │
+        ▼
+ scipy least_squares on log-parameters (positivity), bounds ×/÷ 10 around the prior,
+ forward-difference Jacobian computed column-parallel (MuJoCo releases the GIL)
+```
+
+- **Excitation (Stage 1):** per-joint sums of 5 sinusoids, 0.1–0.5 Hz, centred on the model's home pose and
+  kept to half the distance to the nearer joint limit. Faster or wider excitation saturated the 3.5 N·m servos
+  8–85 % of the time and drove the gripper into the floor, which hides kp and damping from the fit
+  (`test_default_excitation_does_not_saturate_servos` pins this).
+- **Latency:** lag against the *nominal* model overstates latency, because slow dynamics also look like lag
+  (it read 2 frames when the truth was 1). Latency is instead chosen by short fits at each candidate delay,
+  keeping the delay that explains the training data best.
+- **Data checks (Stage 2):** every episode is validated before fitting: monotonic timestamps, frame-interval
+  jitter, NaNs, unit mismatch (degrees vs radians), joint range. Findings for this dataset are in
+  [`docs/data-notes.md`](docs/data-notes.md).
+- **Calibration (Stage 2):** the real arm's zero and joint directions differ from the model's. Per-joint offsets
+  are fitted jointly with the dynamics, and the signs of the three gravity-loaded joints are chosen by short fits.
+  For the other two joints, sign does not change the physics.
+
+## Stage 1: synthetic plant (known ground truth)
+
+`uv run python scripts/run_synthetic.py --seed 0`: 4 training and 2 held-out trajectories of 8 s.
+
+Latency: true 1 frame, **estimated 1 frame**.
+
+| Parameter (all joints) | Nominal prior | Truth | Identified ÷ truth (per joint) |
+|---|---|---|---|
+| servo gain kp [N·m/rad] | 50 | 35 | 0.99, 1.01, 0.99, 1.03, 0.99 |
+| armature [kg·m²] | 0.10 | 0.06 | 0.96, 1.03, 1.06, 0.99, 1.01 |
+| friction loss [N·m] | 0.10 | 0.20 | 1.00, 1.01, 1.02, 1.02, 0.94 |
+| joint damping [N·m·s/rad] | 0.10 | 0.18 | 0.59, 1.17, 0.69, 1.70, 0.85 |
+
+Held-out tracking gap:
+
+| | Rotation | Pitch | Elbow | Wrist_Pitch | Wrist_Roll | mean |
+|---|---|---|---|---|---|---|
+| RMSE before [mrad] | 63.6 | 40.7 | 35.6 | 20.6 | 28.2 | **37.7** |
+| RMSE after [mrad] | 2.0 | 2.0 | 2.0 | 2.0 | 2.1 | **2.0** |
+| lag before → after [ms] | 67 → 0 | 67 → 0 | 67 → 0 | 67 → 0 | 67 → 0 | |
+
+The remaining 2.0 mrad equals the injected sensor noise (σ = 2 mrad): the identified model explains everything
+except the noise.
+
+![Stage 1 held-out trajectory](results/synthetic_tracking.png)
+
+**What this shows.** kp, armature and friction come back within 6 %. Joint damping is only weakly identifiable
+(0.59–1.70×): the servo's own velocity gain (kv ≈ 4.5 N·m·s/rad) dwarfs a joint damping of 0.18, so damping
+barely changes the trajectory. A wrong damping value therefore costs almost nothing in tracking error. That
+also means a damping number from a fit like this should not be trusted on its own.
+
+## Stage 2: real SO-100 logs
+
+`uv run python scripts/run_real.py`: train on episodes 0–7 and hold out 8–11 (about 12–13 s each, 30 fps)
+of `lerobot/svla_so100_pickplace`. Runtime is 19 min on an M2 (8 GB).
+
+**Validation.** All 12 episodes pass the timing, NaN and range checks. Each one is flagged `unit_mismatch`:
+the logs are in degrees, and the loader converts them before fitting. No episode was dropped.
+
+**Latency.** The logs show the arm trailing its commands by about 3 frames (100 ms). The delay screen still
+picks **0 extra frames**, and that's correct. The nominal servo model trails its commands by 3–4 frames by
+itself, because a kp = 50 servo on this arm takes about that long to respond. The 100 ms is servo response
+time, not communication latency.
+
+**Calibration.** The sign screen keeps all joints at +1. The next-best sign pattern costs 17 % more, and
+patterns with a flipped Pitch or Elbow cost 2.5–8.5× more. The fitted offsets map the log's zero to the
+model's zero for each joint.
+
+Held-out tracking gap (episodes 8–11):
+
+| | Rotation | Pitch | Elbow | Wrist_Pitch | Wrist_Roll | mean |
+|---|---|---|---|---|---|---|
+| RMSE before [mrad] | 6.2 | 7.7 | 16.3 | 4.7 | 4.2 | **7.8** |
+| RMSE after [mrad] | 3.6 | 7.3 | 12.9 | 3.4 | 3.1 | **6.1** (−22 %) |
+| max error before → after [mrad] | 23 → 19 | 34 → 34 | 39 → 33 | 12 → 10 | 19 → 15 | |
+
+Identified servo gain kp [N·m/rad]: 58.8, 50.3, **36.8**, 56.0, 53.4 (prior 50). The elbow comes out softest,
+which fits it carrying the forearm and gripper against gravity.
+
+![Stage 2 held-out episode](results/real_tracking.png)
+
+**What this shows.**
+- The Menagerie model is already close for slow teleoperation: 7.8 mrad (0.45°) mean error, about 5 encoder
+  ticks of the arm's 12-bit servos. Identification removes about a fifth of that, mostly on Rotation, the
+  wrists and the elbow.
+- The error left is concentrated on the **elbow at the holds**. The real arm stops short of its target
+  (1.73 rad vs 1.70 at t ≈ 9.8 s in the plot), which looks like a servo deadband or stiction. A viscous plus
+  Coulomb friction model only partly captures that. The next modelling step would be an explicit deadband in
+  the servo model, not more parameter fitting.
+- The fit stopped at its 200-evaluation cap (cost 0.049 → 0.031), so a longer run may close a little more.
+  Measured on held-out episodes, the improvement is still real at the cap.
+
+## Limitations
+
+- Stage 1's "real" arm is a model, so it can't show model-structure error. Stage 2 can, but only on
+  free-space-ish teleop motion, and pick-and-place logs include grasp and table contact that the contact-free
+  model ignores.
+- The servo is modelled as MuJoCo's position actuator (kp, fixed kv, ±3.5 N·m). The real STS3215 has its own
+  firmware PID, current limits and backlash, which this model can only absorb into its parameters.
+- Damping is weakly identifiable here (see Stage 1). Armature and friction are well identified only when the
+  excitation stays out of servo saturation.
+- One random seed per stage, and no uncertainty estimate on the identified parameters.
+
+## Reproduce
+
+```bash
+uv sync
+uv run pytest -q                          # 29 tests, ~1 min on an M2
+uv run python scripts/run_synthetic.py --seed 0
+uv run python scripts/run_real.py         # downloads < 1 MB of parquet from the Hub
+```
+
+Outputs land in `results/` as JSON (full config, parameters, before/after gap) and PNG.
+
+## Layout
+
+```
+assets/trs_so_arm100/   vendored MuJoCo Menagerie model (Apache-2.0)
+src/so100sysid/         model + params, excitation, rollout, plant, identify, gap, LeRobot loader, plot
+scripts/                run_synthetic.py (Stage 1), run_real.py (Stage 2)
+docs/data-notes.md      what the real dataset looks like
+```
