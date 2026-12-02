@@ -23,6 +23,7 @@ class IdResult:
     cost: float
     nfev: int
     history: list[float] = field(default_factory=list)  # cost at each accepted-or-trial point
+    offsets_rad: np.ndarray | None = None  # q_model = q_log + offset, when fitted
 
 
 def identify(
@@ -33,6 +34,7 @@ def identify(
     delay_steps: int = 0,
     max_nfev: int = 200,
     workers: int | None = None,
+    fit_offsets: bool = False,
 ) -> IdResult:
     span = np.diff(joint_ranges(model), axis=1).ravel()
     workers = workers or os.cpu_count() or 1
@@ -42,14 +44,22 @@ def identify(
         free.put(m)
     history: list[float] = []
 
+    n_log = init.to_log_vector().size
+
     def residual_on(m: mujoco.MjModel, x: np.ndarray) -> np.ndarray:
-        p = ParamSet.from_log_vector(x)
+        p = ParamSet.from_log_vector(x[:n_log])
+        off = x[n_log:] if fit_offsets else 0.0
         return np.concatenate(
-            [((simulate(m, p, tr.q[0], tr.ctrl, rate_hz, delay_steps) - tr.q) / span).ravel() for tr in trajs]
+            [
+                ((simulate(m, p, tr.q[0] + off, tr.ctrl + off, rate_hz, delay_steps) - off - tr.q) / span).ravel()
+                for tr in trajs
+            ]
         )
 
     x0 = init.to_log_vector()
     lb, ub = x0 - np.log(10), x0 + np.log(10)
+    if fit_offsets:
+        x0, lb, ub = (np.concatenate([v, np.full(5, c)]) for v, c in ((x0, 0.0), (lb, -np.pi), (ub, np.pi)))
     last: dict[str, np.ndarray] = {}
 
     def fun(x: np.ndarray) -> np.ndarray:
@@ -77,4 +87,10 @@ def identify(
             return np.column_stack(list(pool.map(column, range(x.size))))
 
     sol = least_squares(fun, x0, jac=jac, bounds=(lb, ub), max_nfev=max_nfev)
-    return IdResult(ParamSet.from_log_vector(sol.x), float(sol.cost), int(sol.nfev), history)
+    return IdResult(
+        ParamSet.from_log_vector(sol.x[:n_log]),
+        float(sol.cost),
+        int(sol.nfev),
+        history,
+        sol.x[n_log:].copy() if fit_offsets else None,
+    )

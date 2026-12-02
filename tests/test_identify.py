@@ -56,3 +56,18 @@ def test_parallel_jacobian_matches_serial():
     serial = identify(model, trajs, nominal_params(model), RATE, max_nfev=3, workers=1)
     parallel = identify(model, trajs, nominal_params(model), RATE, max_nfev=3, workers=4)
     assert np.allclose(serial.params.to_log_vector(), parallel.params.to_log_vector(), rtol=0, atol=1e-12)
+
+
+def test_identify_fits_offset():
+    # Logs whose Pitch zero sits 0.2 rad off the model's: q_sim = q_log + 0.2.
+    from dataclasses import replace
+
+    model = load_model()
+    plant = SyntheticPlant(model, nominal_params(model), noise_std=0.0, delay_steps=0)
+    shift = np.array([0.0, 0.2, 0.0, 0.0, 0.0])
+    logs = [
+        replace(tr, q=tr.q - shift, ctrl=tr.ctrl - shift)
+        for tr in _record(model, plant, 3)
+    ]
+    res = identify(model, logs, nominal_params(model), RATE, fit_offsets=True, max_nfev=60)
+    assert abs(res.offsets_rad[1] - 0.2) < 0.02
