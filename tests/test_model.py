@@ -1,6 +1,6 @@
 import numpy as np
 
-from so100sysid.model import ARM_JOINTS, ParamSet, apply_params, load_model, nominal_params
+from so100sysid.model import ARM_JOINTS, ParamSet, apply_params, joint_ranges, load_model, nominal_params
 
 
 def test_arm_joints_count():
@@ -36,3 +36,9 @@ def test_apply_params_writes_model():
 def test_nominal_damping_prior_when_mjcf_has_none():
     # MJCF sets no joint damping; identification needs a realistic starting guess.
     assert np.allclose(nominal_params(load_model()).damping, 0.1)
+
+
+def test_joint_ranges_shape_and_order():
+    r = joint_ranges(load_model())
+    assert r.shape == (5, 2) and np.all(r[:, 0] < r[:, 1])
+    assert np.allclose(r[0], [-1.92, 1.92])  # Rotation

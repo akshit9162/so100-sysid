@@ -1,0 +1,38 @@
+"""Simulate position-servo tracking of a commanded joint trajectory."""
+
+import mujoco
+import numpy as np
+
+from so100sysid.model import ARM_JOINTS, ParamSet, apply_params
+
+
+def simulate(
+    model: mujoco.MjModel,
+    params: ParamSet,
+    q0: np.ndarray,
+    ctrl: np.ndarray,
+    rate_hz: float,
+    delay_steps: int = 0,
+) -> np.ndarray:
+    """Hold each ctrl row for one control period; return arm qpos after each period."""
+    substeps = 1.0 / (rate_hz * model.opt.timestep)
+    if abs(substeps - round(substeps)) > 1e-9:
+        raise ValueError(f"control period is {substeps:.3f} physics steps; must be an integer")
+    substeps = int(round(substeps))
+    if delay_steps:
+        ctrl = np.vstack([np.repeat(ctrl[:1], delay_steps, 0), ctrl[:-delay_steps]])
+
+    apply_params(model, params)
+    data = mujoco.MjData(model)
+    qadr = np.array([model.jnt_qposadr[model.joint(j).id] for j in ARM_JOINTS])
+    acts = np.array([model.actuator(j).id for j in ARM_JOINTS])
+    data.qpos[qadr] = q0
+    data.ctrl[acts] = q0
+    mujoco.mj_forward(model, data)
+
+    out = np.empty_like(ctrl, dtype=float)
+    for k, u in enumerate(ctrl):
+        data.ctrl[acts] = u
+        mujoco.mj_step(model, data, nstep=substeps)
+        out[k] = data.qpos[qadr]
+    return out

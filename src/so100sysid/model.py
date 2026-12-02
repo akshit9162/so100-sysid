@@ -31,8 +31,20 @@ class ParamSet:
         return ParamSet(*(getattr(self, f.name).copy() for f in fields(self)))
 
 
+CONTROL_HZ = 30.0  # LeRobot SO-100 datasets record at 30 fps
+SUBSTEPS = 16
+
+
 def load_model() -> mujoco.MjModel:
-    return mujoco.MjModel.from_xml_path(str(MJCF))
+    model = mujoco.MjModel.from_xml_path(str(MJCF))
+    # 2 ms (the MJCF default) does not divide a 30 Hz control period; 1/480 s does.
+    model.opt.timestep = 1.0 / (CONTROL_HZ * SUBSTEPS)
+    return model
+
+
+def joint_ranges(model: mujoco.MjModel) -> np.ndarray:
+    """(5, 2) array of [lo, hi] radians for the arm joints."""
+    return np.array([model.jnt_range[model.joint(j).id] for j in ARM_JOINTS])
 
 
 def _dofs(model: mujoco.MjModel) -> np.ndarray:
