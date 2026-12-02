@@ -16,7 +16,11 @@ def simulate(
     rate_hz: float,
     delay_steps: int = 0,
 ) -> np.ndarray:
-    """Hold each ctrl row for one control period; return arm qpos after each period."""
+    """Hold each ctrl row for one control period.
+
+    Row k of the result is the arm qpos at the start of period k, before ctrl[k]
+    acts (LeRobot's observation/action convention), so row 0 is q0.
+    """
     substeps = 1.0 / (rate_hz * model.opt.timestep)
     if abs(substeps - round(substeps)) > 1e-9:
         raise ValueError(f"control period is {substeps:.3f} physics steps; must be an integer")
@@ -43,7 +47,7 @@ def _rollout(model: mujoco.MjModel, q0: np.ndarray, ctrl: np.ndarray, substeps: 
 
     out = np.empty_like(ctrl, dtype=float)
     for k, u in enumerate(ctrl):
+        out[k] = data.qpos[qadr]
         data.ctrl[acts] = u
         mujoco.mj_step(model, data, nstep=substeps)
-        out[k] = data.qpos[qadr]
     return out

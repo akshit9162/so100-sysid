@@ -89,3 +89,13 @@ def test_default_excitation_does_not_saturate_servos():
             for _ in range(16):
                 mujoco.mj_step(model, data)
                 assert np.all(np.abs(data.actuator_force[acts]) < 0.99 * limit)
+
+
+def test_simulate_row_k_is_state_before_ctrl_k():
+    # LeRobot convention: observation.state[k] is measured before action[k] is applied.
+    model = load_model()
+    u = multisine(model, 1.0, RATE, seed=0)
+    q0 = u[0] + 0.05
+    q = simulate(model, nominal_params(model), q0, u, RATE)
+    assert np.allclose(q[0], q0)
+    assert np.allclose(q[1], simulate(model, nominal_params(model), q0, u[:2], RATE)[1])
