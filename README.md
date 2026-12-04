@@ -80,22 +80,27 @@ also means a damping number from a fit like this should not be trusted on its ow
 
 ## Stage 2: real SO-100 logs
 
-`uv run python scripts/run_real.py`: train on episodes 0–7 and hold out 8–11 (about 12–13 s each, 30 fps)
+`uv run python scripts/run_real.py`: train on episodes 0–7 (11.7–15.6 s each) and hold out 8–11 (12.1–12.9 s), 30 fps,
 of `lerobot/svla_so100_pickplace`. Runtime is 19 min on an M2 (8 GB).
 
 **Validation.** All 12 episodes pass the timing, NaN and range checks. Each one is flagged `unit_mismatch`:
-the logs are in degrees, and the loader converts them before fitting. No episode was dropped.
+the logs are in degrees, and the loader converts them before fitting. After conversion and calibration, every
+episode is range-checked again in the model's frame (an out-of-range episode is dropped, never clamped); none
+was, and 0 % of fitted samples fall outside the model's joint limits.
 
 **Latency.** The logs show the arm trailing its commands by about 3 frames (100 ms). The delay screen still
 picks **0 extra frames**, and that's correct. The nominal servo model trails its commands by 3–4 frames by
 itself, because a kp = 50 servo on this arm takes about that long to respond. The 100 ms is servo response
 time, not communication latency.
 
-**Calibration.** The sign screen keeps all joints at +1. The next-best sign pattern costs 17 % more, and
-patterns with a flipped Pitch or Elbow cost 2.5–8.5× more. The fitted offsets map the log's zero to the
+**Calibration.** The sign screen keeps all joints at +1. The next-best pattern (flipped Wrist_Pitch) costs
+only 1.14× more, so that joint's sign is weakly determined; patterns with a flipped Pitch or Elbow cost 1.6–3.2×
+more. The fitted offsets map the log's zero to the
 model's zero for each joint.
 
-Held-out tracking gap (episodes 8–11):
+Held-out tracking gap (episodes 8–11). "Before" is the nominal model with the starting (range-centring)
+offsets already applied, so it measures the dynamics, not a raw calibration error. A naive baseline that
+predicts the command from 3 frames earlier (the best lag on training data) scores **13.2 mrad**.
 
 | | Rotation | Pitch | Elbow | Wrist_Pitch | Wrist_Roll | mean |
 |---|---|---|---|---|---|---|
@@ -103,13 +108,14 @@ Held-out tracking gap (episodes 8–11):
 | RMSE after [mrad] | 3.6 | 7.3 | 12.9 | 3.4 | 3.1 | **6.1** (−22 %) |
 | max error before → after [mrad] | 23 → 19 | 34 → 34 | 39 → 33 | 12 → 10 | 19 → 15 | |
 
-Identified servo gain kp [N·m/rad]: 58.8, 50.3, **36.8**, 56.0, 53.4 (prior 50). The elbow comes out softest,
-which fits it carrying the forearm and gripper against gravity.
+Identified servo gain kp [N·m/rad]: 58.8, 50.3, **36.8**, 56.0, 53.4 (prior 50). The elbow comes out softest.
+That is an observation, not a tested cause: gravity load on the forearm is one candidate, but the fit also has
+to absorb the elbow's deadband (below) into kp.
 
 ![Stage 2 held-out episode](results/real_tracking.png)
 
 **What this shows.**
-- The Menagerie model is already close for slow teleoperation: 7.8 mrad (0.45°) mean error, about 5 encoder
+- The Menagerie model is already close for slow teleoperation, and well ahead of the delayed-command baseline: 7.8 mrad (0.45°) mean error, about 5 encoder
   ticks of the arm's 12-bit servos. Identification removes about a fifth of that, mostly on Rotation, the
   wrists and the elbow.
 - The error left is concentrated on the **elbow at the holds**. The real arm stops short of its target
@@ -134,7 +140,7 @@ which fits it carrying the forearm and gripper against gravity.
 
 ```bash
 uv sync
-uv run pytest -q                          # 29 tests, ~1 min on an M2
+uv run pytest -q                          # 33 tests, ~1 min on an M2
 uv run python scripts/run_synthetic.py --seed 0
 uv run python scripts/run_real.py         # downloads < 1 MB of parquet from the Hub
 ```

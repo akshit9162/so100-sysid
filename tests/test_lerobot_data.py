@@ -68,3 +68,38 @@ def test_to_sim_frame_converts_and_offsets():
     tr.ctrl[:] = 90.0
     out = to_sim_frame(tr, "deg", sign=-np.ones(5), offset_rad=np.full(5, 0.1))
     assert np.allclose(out.q, -np.pi / 2 + 0.1) and np.allclose(out.ctrl, -np.pi / 2 + 0.1)
+
+
+def test_validate_flags_out_of_range():
+    tr = read_episode(_frame(), 0, "r")
+    tr.q[:, 1] = 1.0  # Pitch range is [-3.32, 0.174]
+    assert [i.kind for i in validate(tr, FPS, _ranges())] == ["out_of_range"]
+
+
+def test_detect_unit():
+    from so100sysid.lerobot_data import detect_unit
+
+    assert detect_unit(np.array([[0.1, -2.0], [3.0, 1.0]])) == "rad"
+    assert detect_unit(np.array([[10.0, -89.8], [123.6, 50.0]])) == "deg"  # |q| > 100: cannot be ±100-normalised
+    assert detect_unit(np.array([[-100.0, 20.0], [100.0, 99.0]])) == "ambiguous"  # degrees or ±100-normalised
+
+
+def test_centring_offsets_respect_sign():
+    from so100sysid.lerobot_data import centring_offsets
+
+    ranges = _ranges()
+    q_log = np.array([[0.2] * 5, [0.6] * 5])  # radians, centre 0.4
+    for sign in (np.ones(5), -np.ones(5)):
+        off = centring_offsets(q_log, sign, ranges)
+        q_sim = sign * q_log + off
+        assert np.allclose(q_sim.mean(axis=0), ranges.mean(axis=1))
+
+
+def test_split_rejects_overlap():
+    import pytest
+
+    from so100sysid.lerobot_data import split_episodes
+
+    assert split_episodes("0-7", "8-11") == {"train": list(range(8)), "test": [8, 9, 10, 11]}
+    with pytest.raises(ValueError, match="overlap"):
+        split_episodes("0-9", "8-11")

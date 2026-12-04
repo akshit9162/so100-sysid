@@ -4,6 +4,7 @@
     "train_episodes": "0-7",
     "test_episodes": "8-11",
     "max_delay": 5,
+    "unit": "auto",
     "seed": 0,
     "out": "results/real.json",
     "fps": 30.0,
@@ -14,6 +15,10 @@
       "Wrist_Pitch",
       "Wrist_Roll"
     ]
+  },
+  "unit": {
+    "detected": "deg",
+    "used": "deg"
   },
   "episodes": {
     "requested": {
@@ -52,112 +57,113 @@
         11
       ]
     },
-    "dropped": {}
+    "dropped": {},
+    "dropped_out_of_range": {}
   },
   "validation_issues": {
     "0": [
       {
         "episode": "lerobot/svla_so100_pickplace:0",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 93.3 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 93.3 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "1": [
       {
         "episode": "lerobot/svla_so100_pickplace:1",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 101.8 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 101.8 > 2\u03c0: not radians (deg)"
       }
     ],
     "2": [
       {
         "episode": "lerobot/svla_so100_pickplace:2",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 94.0 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 94.0 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "3": [
       {
         "episode": "lerobot/svla_so100_pickplace:3",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 98.9 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 98.9 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "4": [
       {
         "episode": "lerobot/svla_so100_pickplace:4",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 93.2 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 93.2 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "5": [
       {
         "episode": "lerobot/svla_so100_pickplace:5",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 96.2 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 96.2 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "6": [
       {
         "episode": "lerobot/svla_so100_pickplace:6",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 95.6 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 95.6 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "7": [
       {
         "episode": "lerobot/svla_so100_pickplace:7",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 94.0 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 94.0 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "8": [
       {
         "episode": "lerobot/svla_so100_pickplace:8",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 92.7 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 92.7 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "9": [
       {
         "episode": "lerobot/svla_so100_pickplace:9",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 96.9 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 96.9 > 2\u03c0: not radians (ambiguous)"
       }
     ],
     "10": [
       {
         "episode": "lerobot/svla_so100_pickplace:10",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 108.8 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 108.8 > 2\u03c0: not radians (deg)"
       }
     ],
     "11": [
       {
         "episode": "lerobot/svla_so100_pickplace:11",
         "kind": "unit_mismatch",
-        "detail": "max |q| = 106.7 > 2\u03c0: values look like degrees"
+        "detail": "max |q| = 106.7 > 2\u03c0: not radians (deg)"
       }
     ]
   },
   "delay_screen_cost": {
-    "0": 0.033746071633490665,
-    "1": 0.04798132651619379,
-    "2": 0.07312725037120552,
-    "3": 0.14429312138307715,
-    "4": 0.25566972948026523,
-    "5": 0.5465979357511238
+    "0": 0.03274043773785329,
+    "1": 0.04692431839918049,
+    "2": 0.07005502225682289,
+    "3": 0.11164960447697436,
+    "4": 0.23320238605950844,
+    "5": 0.5290899599240625
   },
   "delay_steps": 0,
   "sign_screen_cost": {
-    "+1,+1,+1,+1,+1": 0.033746071633490665,
-    "+1,+1,+1,-1,+1": 0.039465268316375715,
-    "+1,+1,-1,+1,+1": 0.08994578682847824,
-    "+1,+1,-1,-1,+1": 0.09063152918263775,
-    "+1,-1,+1,+1,+1": 0.08590554668564056,
-    "+1,-1,+1,-1,+1": 0.09482443550598699,
-    "+1,-1,-1,+1,+1": 0.19776669005728295,
-    "+1,-1,-1,-1,+1": 0.286365075202314
+    "+1,+1,+1,+1,+1": 0.03274043773785329,
+    "+1,+1,+1,-1,+1": 0.03732510379496029,
+    "+1,+1,-1,+1,+1": 0.10343522944058123,
+    "+1,+1,-1,-1,+1": 0.09711924184014087,
+    "+1,-1,+1,+1,+1": 0.053163935785200706,
+    "+1,-1,+1,-1,+1": 0.058097339247182994,
+    "+1,-1,-1,+1,+1": 0.07128438669469983,
+    "+1,-1,-1,-1,+1": 0.07241361710352487
   },
   "sign": [
     1.0,
@@ -246,6 +252,12 @@
     "cost_initial": 0.04890690878529366,
     "cost_final": 0.031221453902256682,
     "nfev": 200
+  },
+  "screen_max_nfev": 15,
+  "out_of_range_fraction_after_fit": 0.0,
+  "baseline_delayed_command": {
+    "delay_frames": 3,
+    "mean_rmse_rad": 0.013188499691206713
   },
   "gap_before": {
     "rmse_rad": [

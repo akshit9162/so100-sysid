@@ -55,7 +55,7 @@ def validate(traj: Trajectory, fps: float, joint_range_rad: np.ndarray) -> list[
         add("nan", "NaN in state or action")
         return issues
     if np.abs(traj.q).max() > 2 * np.pi:
-        add("unit_mismatch", f"max |q| = {np.abs(traj.q).max():.1f} > 2π: values look like degrees")
+        add("unit_mismatch", f"max |q| = {np.abs(traj.q).max():.1f} > 2π: not radians ({detect_unit(traj.q)})")
     else:
         lo, hi = joint_range_rad.T
         if np.any(traj.q < lo) or np.any(traj.q > hi):
@@ -70,3 +70,27 @@ def to_sim_frame(
     conv = np.radians if unit == "deg" else np.asarray
     f = lambda x: sign * conv(x) + offset_rad  # noqa: E731
     return replace(traj, q=f(traj.q), ctrl=f(traj.ctrl))
+
+
+def detect_unit(q: np.ndarray) -> Literal["rad", "deg", "ambiguous"]:
+    """Radians fit in ±2π; |q| > 100 can only be degrees; anything else might be ±100-normalised."""
+    peak = float(np.abs(q).max())
+    if peak <= 2 * np.pi:
+        return "rad"
+    return "deg" if peak > 100.0 else "ambiguous"
+
+
+def centring_offsets(q_log_rad: np.ndarray, sign: np.ndarray, joint_range_rad: np.ndarray) -> np.ndarray:
+    """Offsets that put the centre of sign * q_log at the centre of each model joint range."""
+    centre = (q_log_rad.min(axis=0) + q_log_rad.max(axis=0)) / 2
+    return joint_range_rad.mean(axis=1) - sign * centre
+
+
+def split_episodes(train: str, test: str) -> dict[str, list[int]]:
+    """'a-b' ranges, inclusive. Held-out evaluation means the two sets must not overlap."""
+    parse = lambda s: list(range(int(s.split("-")[0]), int(s.split("-")[1]) + 1))  # noqa: E731
+    split = {"train": parse(train), "test": parse(test)}
+    common = set(split["train"]) & set(split["test"])
+    if common:
+        raise ValueError(f"train and test episodes overlap: {sorted(common)}")
+    return split
