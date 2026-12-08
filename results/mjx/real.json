@@ -1,0 +1,313 @@
+{
+  "config": {
+    "repo_id": "lerobot/svla_so100_pickplace",
+    "train_episodes": "0-7",
+    "test_episodes": "8-11",
+    "max_delay": 5,
+    "unit": "auto",
+    "seed": 0,
+    "jac": "mjx",
+    "out": "results/mjx/real.json",
+    "fps": 30.0,
+    "joints": [
+      "Rotation",
+      "Pitch",
+      "Elbow",
+      "Wrist_Pitch",
+      "Wrist_Roll"
+    ]
+  },
+  "unit": {
+    "detected": "deg",
+    "used": "deg"
+  },
+  "episodes": {
+    "requested": {
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "test": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "used": {
+      "train": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "test": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "dropped": {},
+    "dropped_out_of_range": {}
+  },
+  "validation_issues": {
+    "0": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:0",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 93.3 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "1": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:1",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 101.8 > 2\u03c0: not radians (deg)"
+      }
+    ],
+    "2": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:2",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 94.0 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "3": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:3",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 98.9 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "4": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:4",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 93.2 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "5": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:5",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 96.2 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "6": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:6",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 95.6 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "7": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:7",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 94.0 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "8": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:8",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 92.7 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "9": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:9",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 96.9 > 2\u03c0: not radians (ambiguous)"
+      }
+    ],
+    "10": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:10",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 108.8 > 2\u03c0: not radians (deg)"
+      }
+    ],
+    "11": [
+      {
+        "episode": "lerobot/svla_so100_pickplace:11",
+        "kind": "unit_mismatch",
+        "detail": "max |q| = 106.7 > 2\u03c0: not radians (deg)"
+      }
+    ]
+  },
+  "delay_screen_cost": {
+    "0": 0.03274043773785329,
+    "1": 0.04692431839918049,
+    "2": 0.07005502225682289,
+    "3": 0.11164960447697436,
+    "4": 0.23320238605950844,
+    "5": 0.5290899599240625
+  },
+  "delay_steps": 0,
+  "sign_screen_cost": {
+    "+1,+1,+1,+1,+1": 0.03274043773785329,
+    "+1,+1,+1,-1,+1": 0.03732510379496029,
+    "+1,+1,-1,+1,+1": 0.10343522944058123,
+    "+1,+1,-1,-1,+1": 0.09711924184014087,
+    "+1,-1,+1,+1,+1": 0.053163935785200706,
+    "+1,-1,+1,-1,+1": 0.058097339247182994,
+    "+1,-1,-1,+1,+1": 0.07128438669469983,
+    "+1,-1,-1,-1,+1": 0.07241361710352487
+  },
+  "sign": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "offset_init_rad": [
+    -0.5269224006387178,
+    -0.790669798178323,
+    0.6109319220870131,
+    -0.9771457618831534,
+    -1.5071361240976424
+  ],
+  "offset_fit_rad": [
+    -0.5268053756843437,
+    -0.6620605683852234,
+    0.5959085638249925,
+    -0.9673252120155228,
+    -1.5023455003081114
+  ],
+  "params": {
+    "nominal": {
+      "damping": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "armature": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "frictionloss": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "kp": [
+        50.0,
+        50.0,
+        50.0,
+        50.0,
+        50.0
+      ]
+    },
+    "identified": {
+      "damping": [
+        0.0939834276654447,
+        0.056649405210571956,
+        0.02648495471199462,
+        0.06943540084531645,
+        0.09608303014007752
+      ],
+      "armature": [
+        0.11260066536206641,
+        0.14149902229439415,
+        0.021865346412105042,
+        0.10715795834571946,
+        0.12130479019366065
+      ],
+      "frictionloss": [
+        0.2199064181267828,
+        0.13846986276136927,
+        0.17968741045464623,
+        0.46640194828601667,
+        0.2985246259070638
+      ],
+      "kp": [
+        58.82764504179934,
+        50.279789245653,
+        36.80261217695459,
+        56.00476476273531,
+        53.35146969538735
+      ]
+    }
+  },
+  "identify": {
+    "cost_initial": 0.04890690878529366,
+    "cost_final": 0.03122663359192801,
+    "nfev": 200,
+    "jac": "mjx",
+    "wall_s": 14360.153132042033
+  },
+  "screen_max_nfev": 15,
+  "out_of_range_fraction_after_fit": 0.0,
+  "baseline_delayed_command": {
+    "delay_frames": 3,
+    "mean_rmse_rad": 0.013188499691206713
+  },
+  "gap_before": {
+    "rmse_rad": [
+      0.006189444448251051,
+      0.00769809031094018,
+      0.016331756899593115,
+      0.004724133300306506,
+      0.004157758906267834
+    ],
+    "max_err_rad": [
+      0.022627619875071947,
+      0.03369035985341806,
+      0.03928798594930605,
+      0.012287165434987146,
+      0.018638959949880934
+    ],
+    "lag_ms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean_rmse_rad": 0.007820236773071736
+  },
+  "gap_after": {
+    "rmse_rad": [
+      0.0036412344274313327,
+      0.007350564682894152,
+      0.012923398554545686,
+      0.0033939472551516477,
+      0.003093709000006447
+    ],
+    "max_err_rad": [
+      0.01893253346074717,
+      0.033549948242530214,
+      0.032866056168352475,
+      0.009781547293090775,
+      0.014918354132123057
+    ],
+    "lag_ms": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean_rmse_rad": 0.006080570784005853
+  }
+}

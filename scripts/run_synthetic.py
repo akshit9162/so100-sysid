@@ -1,6 +1,7 @@
 """Stage 1: identify a synthetic 'real' arm whose parameters we know."""
 
 import argparse
+import time
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -31,6 +32,7 @@ def main() -> None:
     ap.add_argument("--n-test", type=int, default=2)
     ap.add_argument("--noise-std", type=float, default=0.002)
     ap.add_argument("--plant-delay", type=int, default=1)
+    ap.add_argument("--jac", choices=["fd", "mjx"], default="fd", help="final fit's Jacobian")
     ap.add_argument("--out", default="results/synthetic.json")
     args = ap.parse_args()
 
@@ -50,7 +52,9 @@ def main() -> None:
     # by a short fit at each candidate and keep the one that explains the training data best.
     screen = {d: identify(model, train, nominal, RATE, delay_steps=d, max_nfev=10).cost for d in range(4)}
     delay_est = min(screen, key=screen.get)
-    res = identify(model, train, nominal, RATE, delay_steps=delay_est)
+    t_fit = time.perf_counter()
+    res = identify(model, train, nominal, RATE, delay_steps=delay_est, jac=args.jac)
+    fit_wall_s = time.perf_counter() - t_fit
     gap_after = gap_report(model, res.params, test, RATE, delay_steps=delay_est)
 
     out = Path(args.out)
@@ -62,7 +66,8 @@ def main() -> None:
         "delay_steps_estimated": delay_est,
         "delay_screen_cost": screen,
         "params": {"true": as_lists(truth), "nominal": as_lists(nominal), "identified": as_lists(res.params)},
-        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev},
+        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev,
+                     "jac": args.jac, "wall_s": fit_wall_s},
         "gap_before": gap_before,
         "gap_after": gap_after,
     }

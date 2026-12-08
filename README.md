@@ -125,6 +125,36 @@ to absorb the elbow's deadband (below) into kp.
 - The fit stopped at its 200-evaluation cap (cost 0.049 → 0.031), so a longer run may close a little more.
   Measured on held-out episodes, the improvement is still real at the cap.
 
+## Exact gradients through MJX
+
+The fits above use forward differences in C MuJoCo, one Jacobian column per thread. Recent
+sim-to-real work instead differentiates through the simulator. To test whether that helps here,
+`--jac mjx` keeps the same optimiser (scipy's trust-region least squares, same bounds, same
+200-evaluation cap) and swaps only the Jacobian for an exact one: forward-mode autodiff through
+MJX (MuJoCo in JAX, float64). The MJX rollout matches the C rollout to 4e-16 rad
+(`tests/test_mjx_jac.py`).
+
+| | Jacobian | Final cost | Evaluations | Fit time (M2 CPU) | Held-out RMSE |
+|---|---|---|---|---|---|
+| Stage 1 (synthetic) | finite differences | 6.967e-4 | 26 | 14 s | 2.02 mrad |
+| | exact (MJX) | 6.967e-4 | 130 | 1,463 s | 2.02 mrad |
+| Stage 2 (real logs) | finite differences | 0.03122 | 200 (cap) | 655 s | 6.08 mrad |
+| | exact (MJX) | 0.03123 | 200 (cap) | 14,360 s | 6.08 mrad |
+
+**What this shows.**
+- Exact gradients buy nothing on this problem. Both Jacobians reach the same cost and the same
+  held-out error, and MJX on a laptop CPU is 22–100× slower than threaded finite differences on
+  a model this small (5 joints, a 21 ms rollout).
+- On the synthetic arm, where the truth is known, the two fits reach the same cost with different
+  parameters. With the exact Jacobian, Rotation damping lands at 0.14× truth and Wrist_Roll at
+  5.6× damping and 1.17× kp; finite differences gave 0.59× and 0.85×. The cost is flat along
+  those directions, which is the weak identifiability of damping from Stage 1, now seen with two
+  different solvers.
+- On the real logs the two fits agree to within 2 % on every parameter; the fitted offsets differ
+  by up to 6.7 mrad (elbow) at identical error, another flat direction.
+- Better gradients do not fix an identifiability problem. Richer excitation would (larger,
+  faster joint motion where damping matters), and so would an explicit elbow deadband.
+
 ## Limitations
 
 - Stage 1's "real" arm is a model, so it can't show model-structure error. Stage 2 can, but only on
@@ -140,9 +170,11 @@ to absorb the elbow's deadband (below) into kp.
 
 ```bash
 uv sync
-uv run pytest -q                          # 33 tests, ~1 min on an M2
+uv run pytest -q                          # 38 tests, ~3 min on an M2
 uv run python scripts/run_synthetic.py --seed 0
 uv run python scripts/run_real.py         # downloads < 1 MB of parquet from the Hub
+uv run python scripts/run_synthetic.py --seed 0 --jac mjx --out results/mjx/synthetic.json  # ~25 min
+uv run python scripts/run_real.py --jac mjx --out results/mjx/real.json                     # ~4 h on an M2
 ```
 
 Outputs land in `results/` as JSON (full config, parameters, before/after gap) and PNG.

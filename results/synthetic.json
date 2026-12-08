@@ -6,6 +6,7 @@
     "n_test": 2,
     "noise_std": 0.002,
     "plant_delay": 1,
+    "jac": "fd",
     "out": "results/synthetic.json",
     "rate_hz": 30.0,
     "true_scale": {
@@ -128,7 +129,9 @@
   "identify": {
     "cost_initial": 0.0890069373109812,
     "cost_final": 0.000696689956114673,
-    "nfev": 26
+    "nfev": 26,
+    "jac": "fd",
+    "wall_s": 14.456674625049345
   },
   "gap_before": {
     "rmse_rad": [

@@ -6,6 +6,7 @@
     "max_delay": 5,
     "unit": "auto",
     "seed": 0,
+    "jac": "fd",
     "out": "results/real.json",
     "fps": 30.0,
     "joints": [
@@ -251,7 +252,9 @@
   "identify": {
     "cost_initial": 0.04890690878529366,
     "cost_final": 0.031221453902256682,
-    "nfev": 200
+    "nfev": 200,
+    "jac": "fd",
+    "wall_s": 655.174577208003
   },
   "screen_max_nfev": 15,
   "out_of_range_fraction_after_fit": 0.0,

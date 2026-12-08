@@ -11,6 +11,7 @@ dependencies = [
     "huggingface-hub>=2.5.0",
     "matplotlib>=3.11.2",
     "mujoco>=4.1.0",
+    "mujoco-mjx==4.1.0",
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",

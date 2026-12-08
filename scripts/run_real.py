@@ -1,6 +1,7 @@
 """Stage 2: identify the SO-100 model against real teleoperation logs from a LeRobot dataset."""
 
 import argparse
+import time
 import itertools
 import json
 from dataclasses import asdict
@@ -43,6 +44,7 @@ def main() -> None:
     ap.add_argument("--max-delay", type=int, default=5)
     ap.add_argument("--unit", choices=["auto", "deg", "rad"], default="auto")
     ap.add_argument("--seed", type=int, default=0)  # recorded for provenance; the fit is deterministic
+    ap.add_argument("--jac", choices=["fd", "mjx"], default="fd", help="final fit's Jacobian")
     ap.add_argument("--out", default="results/real.json")
     args = ap.parse_args()
 
@@ -105,7 +107,9 @@ def main() -> None:
     if not data["train"] or not data["test"]:
         raise SystemExit(f"range check left no train or test episodes: {list(range_dropped)}")
 
-    res = identify(model, data["train"], nominal, fps, delay_steps=delay, fit_offsets=True)
+    t_fit = time.perf_counter()
+    res = identify(model, data["train"], nominal, fps, delay_steps=delay, fit_offsets=True, jac=args.jac)
+    fit_wall_s = time.perf_counter() - t_fit
     shifted = lambda trs: [  # noqa: E731
         type(tr)(tr.t, tr.q + res.offsets_rad, tr.ctrl + res.offsets_rad, tr.source) for tr in trs
     ]
@@ -135,7 +139,8 @@ def main() -> None:
             "nominal": {k: np.asarray(v).tolist() for k, v in asdict(nominal).items()},
             "identified": {k: np.asarray(v).tolist() for k, v in asdict(res.params).items()},
         },
-        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev},
+        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev,
+                     "jac": args.jac, "wall_s": fit_wall_s},
         "screen_max_nfev": SCREEN_NFEV,
         "out_of_range_fraction_after_fit": out_of_range_frac,
         "baseline_delayed_command": naive,
