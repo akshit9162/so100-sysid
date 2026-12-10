@@ -65,9 +65,6 @@ def test_identify_fits_offset():
     model = load_model()
     plant = SyntheticPlant(model, nominal_params(model), noise_std=0.0, delay_steps=0)
     shift = np.array([0.0, 0.2, 0.0, 0.0, 0.0])
-    logs = [
-        replace(tr, q=tr.q - shift, ctrl=tr.ctrl - shift)
-        for tr in _record(model, plant, 3)
-    ]
+    logs = [replace(tr, q=tr.q - shift, ctrl=tr.ctrl - shift) for tr in _record(model, plant, 3)]
     res = identify(model, logs, nominal_params(model), RATE, fit_offsets=True, max_nfev=60)
     assert abs(res.offsets_rad[1] - 0.2) < 0.02

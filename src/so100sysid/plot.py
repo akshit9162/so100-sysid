@@ -12,7 +12,7 @@ def tracking_plot(t: np.ndarray, curves: dict[str, np.ndarray], title: str, path
     fig, axes = plt.subplots(len(ARM_JOINTS), 1, figsize=(9, 10), sharex=True)
     for j, ax in enumerate(axes):
         for label, q in curves.items():
-            style = dict(color="black", ls="--", lw=1.2, zorder=3) if label == "measured" else dict(lw=1.4)
+            style = {"color": "black", "ls": "--", "lw": 1.2, "zorder": 3} if label == "measured" else {"lw": 1.4}
             ax.plot(t, q[:, j], label=label, **style)
         ax.set_ylabel(f"{ARM_JOINTS[j]}\n[rad]", fontsize=8)
     axes[0].legend(fontsize=8, ncol=len(curves))

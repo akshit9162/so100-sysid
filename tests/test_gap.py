@@ -1,5 +1,3 @@
-import numpy as np
-
 from so100sysid.excite import multisine
 from so100sysid.gap import gap_report
 from so100sysid.model import load_model, nominal_params

@@ -31,8 +31,14 @@ def delayed(ctrl: np.ndarray, delay_steps: int) -> np.ndarray:
 
 
 class MjxResidual:
-    def __init__(self, model: mujoco.MjModel, trajs: list[Trajectory], rate_hz: float, delay_steps: int = 0,
-                 fit_offsets: bool = False):
+    def __init__(
+        self,
+        model: mujoco.MjModel,
+        trajs: list[Trajectory],
+        rate_hz: float,
+        delay_steps: int = 0,
+        fit_offsets: bool = False,
+    ):
         self.model, self.trajs, self.rate_hz = model, trajs, rate_hz
         self.delay_steps, self.fit_offsets = delay_steps, fit_offsets
         self.n_log = 4 * N_JOINTS
@@ -55,8 +61,9 @@ class MjxResidual:
         q = np.stack([pad(tr.q) for tr in trajs])
         q0 = np.stack([tr.q[0] for tr in trajs])
         # Flat indices of the real (unpadded) entries, in the C residual's order: traj, time, joint.
-        valid = np.concatenate([(i * T + np.arange(len(tr.q)))[:, None] * N_JOINTS + np.arange(N_JOINTS)
-                                for i, tr in enumerate(trajs)]).ravel()
+        valid = np.concatenate(
+            [(i * T + np.arange(len(tr.q)))[:, None] * N_JOINTS + np.arange(N_JOINTS) for i, tr in enumerate(trajs)]
+        ).ravel()
         n_sub, span = int(round(substeps)), jnp.array(self.span)
 
         def rollout(mm_, q0_, u):
@@ -74,7 +81,7 @@ class MjxResidual:
 
         def residual(x):
             damping, armature, friction, kp = jnp.split(jnp.exp(x[: self.n_log]), 4)
-            off = x[self.n_log:] if fit_offsets else jnp.zeros(N_JOINTS)
+            off = x[self.n_log :] if fit_offsets else jnp.zeros(N_JOINTS)
             mm_ = mx.replace(
                 dof_damping=mx.dof_damping.at[dofs].set(damping),
                 dof_armature=mx.dof_armature.at[dofs].set(armature),
@@ -99,5 +106,6 @@ class MjxResidual:
         """The C-MuJoCo residual that `identify` minimises, for checking this one against."""
         from so100sysid.identify import c_residual
 
-        return c_residual(self.model, self.trajs, x, self.n_log, self.rate_hz, self.delay_steps,
-                          self.fit_offsets, self.span)
+        return c_residual(
+            self.model, self.trajs, x, self.n_log, self.rate_hz, self.delay_steps, self.fit_offsets, self.span
+        )

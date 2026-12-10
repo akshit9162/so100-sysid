@@ -1,7 +1,7 @@
 [project]
 name = "so100sysid"
 version = "0.1.0"
-description = "Add your description here"
+description = "System identification of the SO-100 arm in MuJoCo, with exact gradients through MJX"
 readme = "README.md"
 authors = [
     { name = "akshit9162", email = "akshitgupta9162@gmail.com" }
@@ -27,5 +27,22 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "RUF"]
+# int(round(x)) is kept on purpose: x is often a NumPy scalar
+ignore = ["RUF046"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+ignore_missing_imports = true

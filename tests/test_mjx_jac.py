@@ -7,7 +7,7 @@ from so100sysid.model import ParamSet, load_model, nominal_params
 from so100sysid.plant import SyntheticPlant
 
 pytest.importorskip("mujoco.mjx")
-from so100sysid.mjx_jac import MjxResidual  # noqa: E402
+from so100sysid.mjx_jac import MjxResidual
 
 RATE = 30.0
 

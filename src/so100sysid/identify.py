@@ -17,14 +17,24 @@ from so100sysid.types import Trajectory
 _FD_STEP = np.sqrt(np.finfo(float).eps)  # same relative step as scipy's "2-point"
 
 
-def c_residual(m: mujoco.MjModel, trajs: list[Trajectory], x: np.ndarray, n_log: int, rate_hz: float,
-               delay_steps: int, fit_offsets: bool, span: np.ndarray) -> np.ndarray:
+def c_residual(
+    m: mujoco.MjModel,
+    trajs: list[Trajectory],
+    x: np.ndarray,
+    n_log: int,
+    rate_hz: float,
+    delay_steps: int,
+    fit_offsets: bool,
+    span: np.ndarray,
+) -> np.ndarray:
     """Joint-position error / joint range for every sample, with q_model = q_log + offset."""
     p = ParamSet.from_log_vector(x[:n_log])
     off = x[n_log:] if fit_offsets else 0.0
     return np.concatenate(
-        [((simulate(m, p, tr.q[0] + off, tr.ctrl + off, rate_hz, delay_steps) - off - tr.q) / span).ravel()
-         for tr in trajs]
+        [
+            ((simulate(m, p, tr.q[0] + off, tr.ctrl + off, rate_hz, delay_steps) - off - tr.q) / span).ravel()
+            for tr in trajs
+        ]
     )
 
 
@@ -77,7 +87,7 @@ def identify(
 
     def fd_jac(x: np.ndarray) -> np.ndarray:
         # Forward differences, one column per thread: MuJoCo releases the GIL while stepping.
-        r0 = last["r"] if np.array_equal(last.get("x"), x) else residual_on(models[0], x)
+        r0 = last["r"] if "x" in last and np.array_equal(last["x"], x) else residual_on(models[0], x)
         h = _FD_STEP * np.maximum(1.0, np.abs(x))
         h = np.where(x + h > ub, -h, h)
 

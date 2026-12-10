@@ -1,9 +1,9 @@
 """Stage 2: identify the SO-100 model against real teleoperation logs from a LeRobot dataset."""
 
 import argparse
-import time
 import itertools
 import json
+import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -20,7 +20,7 @@ from so100sysid.lerobot_data import (
     to_sim_frame,
     validate,
 )
-from so100sysid.model import ARM_JOINTS, load_model, joint_ranges, nominal_params
+from so100sysid.model import ARM_JOINTS, joint_ranges, load_model, nominal_params
 from so100sysid.plot import tracking_plot
 from so100sysid.rollout import simulate
 
@@ -57,7 +57,9 @@ def main() -> None:
     detected = detect_unit(np.concatenate([raw[e].q for e in episodes["train"]]))
     unit = detected if args.unit == "auto" else args.unit
     if unit == "ambiguous":
-        raise SystemExit("logs fit within ±100: degrees or ±100-normalised? Pass --unit after checking the dataset card")
+        raise SystemExit(
+            "logs fit within ±100: degrees or ±100-normalised? Pass --unit after checking the dataset card"
+        )
     if args.unit != "auto" and detected not in (args.unit, "ambiguous"):
         raise SystemExit(f"--unit {args.unit} but the logs look like {detected}")
     issues = {ep: [asdict(i) for i in validate(tr, fps, ranges)] for ep, tr in raw.items()}
@@ -88,7 +90,9 @@ def main() -> None:
     for flips in itertools.product((1.0, -1.0), repeat=len(GRAVITY_JOINTS)):
         sign = plus.copy()
         sign[list(GRAVITY_JOINTS)] = flips
-        cost = identify(model, frame(sign)["train"], nominal, fps, delay_steps=delay, max_nfev=SCREEN_NFEV, fit_offsets=True).cost
+        cost = identify(
+            model, frame(sign)["train"], nominal, fps, delay_steps=delay, max_nfev=SCREEN_NFEV, fit_offsets=True
+        ).cost
         sign_screen[",".join(f"{s:+.0f}" for s in sign)] = cost
     sign = np.array([float(s) for s in min(sign_screen, key=sign_screen.get).split(",")])
     offset0 = centring_offsets(logged, sign, ranges)
@@ -126,8 +130,12 @@ def main() -> None:
     report = {
         "config": vars(args) | {"fps": fps, "joints": list(ARM_JOINTS)},
         "unit": {"detected": detected, "used": unit},
-        "episodes": {"requested": episodes, "used": keep, "dropped": {str(k): v for k, v in dropped.items()},
-                     "dropped_out_of_range": range_dropped},
+        "episodes": {
+            "requested": episodes,
+            "used": keep,
+            "dropped": {str(k): v for k, v in dropped.items()},
+            "dropped_out_of_range": range_dropped,
+        },
         "validation_issues": {str(k): v for k, v in issues.items()},
         "delay_screen_cost": delay_screen,
         "delay_steps": delay,
@@ -139,8 +147,13 @@ def main() -> None:
             "nominal": {k: np.asarray(v).tolist() for k, v in asdict(nominal).items()},
             "identified": {k: np.asarray(v).tolist() for k, v in asdict(res.params).items()},
         },
-        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev,
-                     "jac": args.jac, "wall_s": fit_wall_s},
+        "identify": {
+            "cost_initial": res.history[0],
+            "cost_final": res.cost,
+            "nfev": res.nfev,
+            "jac": args.jac,
+            "wall_s": fit_wall_s,
+        },
         "screen_max_nfev": SCREEN_NFEV,
         "out_of_range_fraction_after_fit": out_of_range_frac,
         "baseline_delayed_command": naive,
@@ -160,9 +173,11 @@ def main() -> None:
         f"Stage 2 (real SO-100 logs, {tr.source}), held-out episode",
         str(out.with_name("real_tracking.png")),
     )
-    print(f"unit {unit}, delay {delay} steps, sign {sign.tolist()}, dropped {list(dropped)} {list(range_dropped)}; "
-          f"held-out mean RMSE naive {naive['mean_rmse_rad']:.4f}, nominal {gap_before['mean_rmse_rad']:.4f} -> "
-          f"identified {gap_after['mean_rmse_rad']:.4f} rad")
+    print(
+        f"unit {unit}, delay {delay} steps, sign {sign.tolist()}, dropped {list(dropped)} {list(range_dropped)}; "
+        f"held-out mean RMSE naive {naive['mean_rmse_rad']:.4f}, nominal {gap_before['mean_rmse_rad']:.4f} -> "
+        f"identified {gap_after['mean_rmse_rad']:.4f} rad"
+    )
 
 
 if __name__ == "__main__":

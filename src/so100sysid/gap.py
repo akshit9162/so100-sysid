@@ -31,7 +31,7 @@ def gap_report(
     delay_steps: int = 0,
 ) -> dict:
     sims = [simulate(model, params, tr.q[0], tr.ctrl, rate_hz, delay_steps) for tr in trajs]
-    err = np.concatenate([s - tr.q for s, tr in zip(sims, trajs)])
+    err = np.concatenate([s - tr.q for s, tr in zip(sims, trajs, strict=True)])
     sim_v = np.concatenate([np.diff(s, axis=0) for s in sims])
     real_v = np.concatenate([np.diff(tr.q, axis=0) for tr in trajs])
     lag = [1000.0 * _lag_steps(sim_v[:, j], real_v[:, j]) / rate_hz for j in range(err.shape[1])]

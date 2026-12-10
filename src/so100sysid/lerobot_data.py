@@ -27,7 +27,9 @@ def download_dataset(repo_id: str, cache_dir: Path) -> tuple[pd.DataFrame, float
     info = json.loads(Path(get("meta/info.json")).read_text())
     if not info["codebase_version"].startswith("v3"):
         raise ValueError(f"{repo_id} is LeRobot {info['codebase_version']}; this loader reads v3.x")
-    files = sorted(f for f in list_repo_files(repo_id, repo_type="dataset") if f.startswith("data/") and f.endswith(".parquet"))
+    files = sorted(
+        f for f in list_repo_files(repo_id, repo_type="dataset") if f.startswith("data/") and f.endswith(".parquet")
+    )
     cols = ["timestamp", "episode_index", "observation.state", "action"]
     return pd.concat([pd.read_parquet(get(f), columns=cols) for f in files], ignore_index=True), float(info["fps"])
 
@@ -63,9 +65,7 @@ def validate(traj: Trajectory, fps: float, joint_range_rad: np.ndarray) -> list[
     return issues
 
 
-def to_sim_frame(
-    traj: Trajectory, unit: Literal["deg", "rad"], sign: np.ndarray, offset_rad: np.ndarray
-) -> Trajectory:
+def to_sim_frame(traj: Trajectory, unit: Literal["deg", "rad"], sign: np.ndarray, offset_rad: np.ndarray) -> Trajectory:
     """q_sim = sign * q_real (in radians) + offset, for both state and commands."""
     conv = np.radians if unit == "deg" else np.asarray
     f = lambda x: sign * conv(x) + offset_rad  # noqa: E731

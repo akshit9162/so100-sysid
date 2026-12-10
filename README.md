@@ -171,6 +171,7 @@ MJX (MuJoCo in JAX, float64). The MJX rollout matches the C rollout to 4e-16 rad
 ```bash
 uv sync
 uv run pytest -q                          # 38 tests, ~3 min on an M2
+uv run ruff check . && uv run mypy        # lint and types; CI runs both plus the tests
 uv run python scripts/run_synthetic.py --seed 0
 uv run python scripts/run_real.py         # downloads < 1 MB of parquet from the Hub
 uv run python scripts/run_synthetic.py --seed 0 --jac mjx --out results/mjx/synthetic.json  # ~25 min

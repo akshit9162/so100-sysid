@@ -1,8 +1,8 @@
 """Stage 1: identify a synthetic 'real' arm whose parameters we know."""
 
 import argparse
-import time
 import json
+import time
 from dataclasses import asdict
 from pathlib import Path
 
@@ -60,14 +60,24 @@ def main() -> None:
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     report = {
-        "config": vars(args) | {"rate_hz": RATE, "true_scale": TRUE_SCALE, "train_seeds": seeds[: args.n_train],
-                                "test_seeds": seeds[args.n_train :]},
+        "config": vars(args)
+        | {
+            "rate_hz": RATE,
+            "true_scale": TRUE_SCALE,
+            "train_seeds": seeds[: args.n_train],
+            "test_seeds": seeds[args.n_train :],
+        },
         "delay_steps_true": args.plant_delay,
         "delay_steps_estimated": delay_est,
         "delay_screen_cost": screen,
         "params": {"true": as_lists(truth), "nominal": as_lists(nominal), "identified": as_lists(res.params)},
-        "identify": {"cost_initial": res.history[0], "cost_final": res.cost, "nfev": res.nfev,
-                     "jac": args.jac, "wall_s": fit_wall_s},
+        "identify": {
+            "cost_initial": res.history[0],
+            "cost_final": res.cost,
+            "nfev": res.nfev,
+            "jac": args.jac,
+            "wall_s": fit_wall_s,
+        },
         "gap_before": gap_before,
         "gap_after": gap_after,
     }
@@ -84,8 +94,10 @@ def main() -> None:
         "Stage 1 (synthetic plant), held-out trajectory",
         str(out.with_name("synthetic_tracking.png")),
     )
-    print(f"delay est {delay_est} (true {args.plant_delay}); held-out mean RMSE "
-          f"{gap_before['mean_rmse_rad']:.4f} -> {gap_after['mean_rmse_rad']:.4f} rad")
+    print(
+        f"delay est {delay_est} (true {args.plant_delay}); held-out mean RMSE "
+        f"{gap_before['mean_rmse_rad']:.4f} -> {gap_after['mean_rmse_rad']:.4f} rad"
+    )
 
 
 if __name__ == "__main__":
