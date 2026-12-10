@@ -1,5 +1,7 @@
 # SO-100 system identification in MuJoCo
 
+[![CI](https://github.com/akshit9162/so100-sysid/actions/workflows/ci.yml/badge.svg)](https://github.com/akshit9162/so100-sysid/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 How far is a stock MuJoCo model of the SO-100 arm from the real robot, and how much of that gap can
 per-joint system identification close?
 
