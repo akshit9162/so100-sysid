@@ -157,6 +157,42 @@ MJX (MuJoCo in JAX, float64). The MJX rollout matches the C rollout to 4e-16 rad
 - Better gradients do not fix an identifiability problem. Richer excitation would (larger,
   faster joint motion where damping matters), and so would an explicit elbow deadband.
 
+## Mounting two arms on one table
+
+Where should two SO-100s go for two-arm work? `scripts/run_bimanual.py` samples 160,000 random arm poses
+(5 s), places two copies on a table facing the same way, and sweeps the gap between the bases (0.15 to 0.70 m)
+and the toe-in, how far each arm is turned toward the middle (0 to 30°). For each mounting it measures, at
+table-top height (tool 0 to 10 cm above the base plane):
+
+- **both:** share of a 60 x 30 cm work area in front of the arms that both arms can reach
+- **either:** share that at least one arm can reach
+- **touch:** how often the two arms collide, over 400 random pose pairs with both tools inside the work area,
+  checked in a two-arm MuJoCo scene built with `MjSpec.attach`
+
+![mounting sweep](results/bimanual/mounting_sweep.png)
+
+| gap | toe-in | both | either | touch |
+|---:|---:|---:|---:|---:|
+| 0.20 m | 0° | 0.92 | 1.00 | 0.38 |
+| 0.30 m | 0° | 0.81 | 1.00 | 0.23 |
+| 0.40 m | 0° | 0.65 | 1.00 | 0.11 |
+| **0.45 m** | **20°** | **0.61** | **1.00** | **0.10** |
+| 0.50 m | 0° | 0.48 | 1.00 | 0.07 |
+| 0.60 m | 0° | 0.32 | 1.00 | 0.04 |
+
+Moving the arms closer always adds shared reach, so shared reach alone points to "as close as possible". The
+limit is collisions. The pick is the mounting with the most shared reach whose touch rate is at most 10 %:
+**0.45 m apart with 20° toe-in**. With 400 pairs the touch rate is good to about ±3 points, so read the answer
+as "0.40 to 0.50 m, angled slightly inward". A 20° toe-in adds 2 to 6 points of shared reach, depending on the gap.
+
+Two pitfalls showed up while building this. With 4,000 samples, most 2 cm table cells got no sample and
+shared reach read 14 % instead of 92 %; coverage stops changing at about 160,000. And the first objective
+(maximise shared area) picked the closest, most angled mounting in the grid, because nothing penalised
+collisions.
+
+Not modelled: the gripper's opening, payload, cables, and which poses a real task needs (random pose pairs
+overstate collisions for coordinated motions and understate them for handovers).
+
 ## Limitations
 
 - Stage 1's "real" arm is a model, so it can't show model-structure error. Stage 2 can, but only on
@@ -172,12 +208,13 @@ MJX (MuJoCo in JAX, float64). The MJX rollout matches the C rollout to 4e-16 rad
 
 ```bash
 uv sync
-uv run pytest -q                          # 38 tests, ~3 min on an M2
+uv run pytest -q                          # 48 tests, ~3 min on an M2
 uv run ruff check . && uv run mypy        # lint and types; CI runs both plus the tests
 uv run python scripts/run_synthetic.py --seed 0
 uv run python scripts/run_real.py         # downloads < 1 MB of parquet from the Hub
 uv run python scripts/run_synthetic.py --seed 0 --jac mjx --out results/mjx/synthetic.json  # ~25 min
 uv run python scripts/run_real.py --jac mjx --out results/mjx/real.json                     # ~4 h on an M2
+uv run python scripts/run_bimanual.py     # two-arm mounting sweep, ~45 s
 ```
 
 Outputs land in `results/` as JSON (full config, parameters, before/after gap) and PNG.
@@ -186,7 +223,7 @@ Outputs land in `results/` as JSON (full config, parameters, before/after gap) a
 
 ```
 assets/trs_so_arm100/   vendored MuJoCo Menagerie model (Apache-2.0)
-src/so100sysid/         model + params, excitation, rollout, plant, identify, gap, LeRobot loader, plot
-scripts/                run_synthetic.py (Stage 1), run_real.py (Stage 2)
+src/so100sysid/         model + params, excitation, rollout, plant, identify, gap, LeRobot loader, plot, bimanual
+scripts/                run_synthetic.py (Stage 1), run_real.py (Stage 2), run_bimanual.py (mounting study)
 docs/data-notes.md      what the real dataset looks like
 ```
